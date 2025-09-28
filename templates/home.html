@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Demo SaaS - Checkout</title>
+  </head>
+  <body>
+    <h1>Demo Django SaaS - Stripe Checkout (Test)</h1>
+    <p>Demo subscription integration. Use Stripe test keys to try.</p>
+
+    <button id="checkout">Subscribe (Test)</button>
+
+    <script src="https://js.stripe.com/v3/"></script>
+    <script>
+      const btn = document.getElementById('checkout');
+      btn.onclick = async () => {
+        const res = await fetch('/create-checkout-session/', { method: 'POST' });
+        const data = await res.json();
+        if (data.error) {
+          alert('Error: ' + data.error);
+          return;
+        }
+        const stripe = Stripe("{{ stripe_pub }}");
+        stripe.redirectToCheckout({ sessionId: data.id }).then(function (result) {
+          if (result.error) alert(result.error.message);
+        });
+      };
+    </script>
+    <p><a href="/admin/">Admin</a> | <a href="/accounts/login/">Login</a></p>
+  </body>
+</html>
